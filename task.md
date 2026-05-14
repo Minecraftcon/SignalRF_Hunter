@@ -1,0 +1,1 @@
+use Openstreetmap and leaflet for showng the map in browser ( add a start server py, chmod it, xdg open to open it on browser)

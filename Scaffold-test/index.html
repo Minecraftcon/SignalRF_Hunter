@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Signal Hunt Map</title>
+    <link rel="stylesheet" href="./node_modules/leaflet/dist/leaflet.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="map" class="mapStage" aria-label="Map view">
+      <aside class="drawMenu" id="draw-menu">
+        <div class="drawMenuTitle">Draw</div>
+        <button class="drawBtn" id="add-point" type="button">Add Point</button>
+        <button class="drawBtn drawBtnAlt" id="remove-point" type="button">Remove Point</button>
+        <div class="drawStatus" id="draw-status">Mode: View</div>
+        <div class="drawMenuTitle">Discover</div>
+        <button class="drawBtn" id="scan-view" type="button">Scan View</button>
+        <button class="drawBtn drawBtnAlt" id="scan-area" type="button">Scan Area</button>
+        <div class="discoverStatus" id="discover-status">No discovery yet</div>
+      </aside>
+      <form id="search-form" class="searchBar" autocomplete="off">
+        <input id="search-input" type="text" placeholder="Search location" />
+        <button type="submit">Search</button>
+        <div id="search-suggestions" class="searchSuggestions" aria-label="Location suggestions"></div>
+      </form>
+      <aside class="mapCompass" aria-label="Map direction guide">
+        <span class="compassNorth">N</span>
+        <span class="compassWest">W</span>
+        <span class="compassEast">E</span>
+        <span class="compassSouth">S</span>
+      </aside>
+      <aside class="toolDock" aria-label="Quick map tools">
+        <button id="show-select" class="dockBtn dockBtnAlt" type="button">Select</button>
+        <button id="scan-lasso" class="dockBtn" type="button">Lasso</button>
+        <button id="show-location" class="dockBtn dockBtnAlt" type="button">Locate</button>
+      </aside>
+      <aside id="selection-panel" class="selectionPanel" aria-label="Selection tools">
+        <div class="selectionHeader">
+          <span>Select Area</span>
+          <button id="selection-toggle" class="discoverToggle" type="button">Hide</button>
+        </div>
+        <div class="selectionGrid">
+          <button class="selectionBtn" data-shape="circle" data-radius="250">250m Circle</button>
+          <button class="selectionBtn" data-shape="circle" data-radius="500">500m Circle</button>
+          <button class="selectionBtn" data-shape="circle" data-radius="1000">1km Circle</button>
+          <button class="selectionBtn" data-shape="square" data-radius="250">250m Square</button>
+          <button class="selectionBtn" data-shape="square" data-radius="500">500m Square</button>
+          <button class="selectionBtn" data-shape="square" data-radius="1000">1km Square</button>
+        </div>
+        <button id="selection-current" class="selectionWideBtn" type="button">Make Current Shape Movable</button>
+        <div id="selection-status" class="selectionStatus">Pick a preset to create a movable area at your location or map center.</div>
+      </aside>
+      <div id="map-canvas" class="mapCanvas" aria-label="Leaflet map canvas"></div>
+      <svg id="draw-overlay" class="drawOverlay" aria-label="Map drawing overlay"></svg>
+      <aside id="discover-panel" class="discoverPanel" aria-label="Area discovery panel">
+        <div class="discoverPanelHeader">
+          <span>Area Discovery</span>
+          <button id="discover-toggle" class="discoverToggle" type="button">Hide</button>
+        </div>
+        <div id="discover-summary" class="discoverSummary">Scan the view or a drawn area to collect POIs, infer hotspot tags, and rank area signals.</div>
+        <div id="discover-tags" class="discoverTags"></div>
+        <div id="discover-list" class="discoverList"></div>
+      </aside>
+    </div>
+    <script src="./node_modules/leaflet/dist/leaflet.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

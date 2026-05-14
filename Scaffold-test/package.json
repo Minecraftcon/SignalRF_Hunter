@@ -1,0 +1,12 @@
+{
+  "name": "signal-hunt-scaffold-test",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "python3 start_server.py",
+    "serve": "node server.js"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4"
+  }
+}
