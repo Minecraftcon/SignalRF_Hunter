@@ -5,18 +5,220 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Signal Hunt Map</title>
     <link rel="stylesheet" href="./node_modules/leaflet/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
+    <main id="home-screen" class="homeScreen" aria-label="SRF Control Panel UI">
+      <section class="homeHero">
+        <div class="homeEyebrow">SRF Control Panel UI</div>
+        <h1 class="homeTitle">SRF ControlPanel</h1>
+        <p class="homeText">Choose a map area in the editor, trim it, confirm the researched area, give it a title, and keep it in your created maps library.</p>
+        <div class="homeActions">
+          <button id="open-editor" class="homeBtn" type="button"><span class="material-symbols-outlined">map</span><span>Map Selector</span></button>
+          <button id="open-created" class="homeBtn homeBtnAlt" type="button"><span class="material-symbols-outlined">folder</span><span>Created Maps</span></button>
+        </div>
+      </section>
+      <section class="homeLibrary">
+        <div class="homeSectionTitle">Workflow</div>
+        <div class="createdMapPreview">Open the map editor, trim a selected area, confirm the researched portion, and save it with a title. Your saved maps will live in the separate Created Maps screen.</div>
+      </section>
+    </main>
+    <main id="created-screen" class="createdScreen hidden" aria-label="Created maps screen">
+      <section class="createdShell">
+        <div class="createdHeader">
+          <button id="back-home-from-created" class="editorBackBtn" type="button"><span class="material-symbols-outlined">arrow_back</span><span>Back</span></button>
+          <div class="createdHeaderText">
+            <div class="editorHeaderTitle">Created Maps</div>
+            <div class="editorHeaderSummary">Saved map portions with real preview thumbnails, edit states, and map tools.</div>
+          </div>
+          <button id="add-map-from-created" class="homeBtn createdAddBtn" type="button"><span class="material-symbols-outlined">add</span><span>Add Map</span></button>
+        </div>
+        <div id="created-maps-list" class="createdMapsList createdMapsScreenList"></div>
+      </section>
+    </main>
+    <main id="detail-screen" class="detailScreen hidden" aria-label="Created map detail editor">
+      <section class="detailShell">
+        <aside class="detailSidebar">
+          <div class="detailHeader">
+            <button id="back-to-created" class="editorBackBtn" type="button"><span class="material-symbols-outlined">arrow_back</span><span>Created Maps</span></button>
+            <div class="detailHeaderText">
+              <div id="detail-map-title" class="editorHeaderTitle">Map Detail Editor</div>
+              <div id="detail-map-summary" class="editorHeaderSummary">Select a saved map to define paths, spots, tags, and heat.</div>
+            </div>
+            <div class="detailHeaderActions">
+              <button id="detail-toggle-viewer" class="editorBackBtn" type="button"><span class="material-symbols-outlined">visibility</span><span>Viewer Mode</span></button>
+              <button id="detail-toggle-base" class="editorBackBtn" type="button"><span class="material-symbols-outlined">satellite_alt</span><span>Satellite View</span></button>
+              <button id="detail-switch-provider" class="editorBackBtn" type="button"><span class="material-symbols-outlined">layers</span><span>Satellite: Esri</span></button>
+              <button id="detail-hide-rest" class="editorBackBtn" type="button"><span class="material-symbols-outlined">crop</span><span>Hide Rest Map</span></button>
+            </div>
+          </div>
+          <div class="detailSection">
+            <div class="detailSectionTitle">Map State</div>
+            <label class="detailLabel" for="detail-state-name">State Name</label>
+            <input id="detail-state-name" class="detailInput" type="text" placeholder="Setted" />
+            <div class="detailStatusRow">
+              <span id="detail-state-chip" class="detailChip">Unedited</span>
+              <button id="save-detail-map" class="homeBtn detailSaveBtn" type="button"><span class="material-symbols-outlined">task_alt</span><span>Save Edits</span></button>
+            </div>
+          </div>
+          <div class="detailSection">
+            <div class="detailSectionTitle">Editor Tools</div>
+            <div class="detailToolGrid">
+              <button class="detailToolBtn" id="tool-define-path" type="button"><span class="material-symbols-outlined">route</span><span class="detailToolText"><span class="toolBtnMain">Define Path</span><span class="toolBtnHint">Draft a route line</span></span></button>
+              <button class="detailToolBtn" data-spot-type="shop" type="button"><span class="material-symbols-outlined">storefront</span><span class="detailToolText"><span class="toolBtnMain">Shop</span><span class="toolBtnHint">Commerce marker</span></span></button>
+              <button class="detailToolBtn" data-spot-type="hotspot" type="button"><span class="material-symbols-outlined">local_fire_department</span><span class="detailToolText"><span class="toolBtnMain">Hotspot</span><span class="toolBtnHint">High activity zone</span></span></button>
+              <button class="detailToolBtn" data-spot-type="hideout" type="button"><span class="material-symbols-outlined">home_pin</span><span class="detailToolText"><span class="toolBtnMain">Hideout</span><span class="toolBtnHint">Safe location</span></span></button>
+              <button class="detailToolBtn" data-spot-type="taskzone" type="button"><span class="material-symbols-outlined">assignment</span><span class="detailToolText"><span class="toolBtnMain">Taskzone</span><span class="toolBtnHint">Objective region</span></span></button>
+              <button class="detailToolBtn" data-spot-type="startspot" type="button"><span class="material-symbols-outlined">play_circle</span><span class="detailToolText"><span class="toolBtnMain">Startspot</span><span class="toolBtnHint">Spawn marker</span></span></button>
+              <button class="detailToolBtn" data-spot-type="meetzone" type="button"><span class="material-symbols-outlined">groups</span><span class="detailToolText"><span class="toolBtnMain">Meetzone</span><span class="toolBtnHint">Gathering point</span></span></button>
+              <button class="detailToolBtn" data-spot-type="custom" type="button"><span class="material-symbols-outlined">add_location_alt</span><span class="detailToolText"><span class="toolBtnMain">Custom Spot</span><span class="toolBtnHint">Freeform marker</span></span></button>
+              <button class="detailToolBtn detailToolBtnAlt" id="snap-path" type="button"><span class="material-symbols-outlined">alt_route</span><span class="detailToolText"><span class="toolBtnMain">Snap Route</span><span class="toolBtnHint">Road-align draft</span></span></button>
+              <button class="detailToolBtn detailToolBtnAlt" id="reset-route" type="button"><span class="material-symbols-outlined">restart_alt</span><span class="detailToolText"><span class="toolBtnMain">Reset Route</span><span class="toolBtnHint">Restore original shape</span></span></button>
+              <button class="detailToolBtn detailToolBtnAlt" id="detect-zone-paths" type="button"><span class="material-symbols-outlined">conversion_path</span><span class="detailToolText"><span class="toolBtnMain">Detect Zone Paths</span><span class="toolBtnHint">Find paths in blue area</span></span></button>
+              <button class="detailToolBtn detailToolBtnAlt" id="trace-connect-paths" type="button"><span class="material-symbols-outlined">share</span><span class="detailToolText"><span class="toolBtnMain">Trace Connect</span><span class="toolBtnHint">Auto-join loose ends</span></span></button>
+              <button class="detailToolBtn detailToolBtnAlt" id="finish-path" type="button"><span class="material-symbols-outlined">check</span><span class="detailToolText"><span class="toolBtnMain">Finish Path</span><span class="toolBtnHint">Commit current draft</span></span></button>
+              <button class="detailToolBtn detailToolBtnAlt" id="cancel-tool" type="button"><span class="material-symbols-outlined">close</span><span class="detailToolText"><span class="toolBtnMain">Cancel Tool</span><span class="toolBtnHint">Exit active mode</span></span></button>
+            </div>
+            <div id="detail-tool-status" class="detailNote">Mode: View only. Pick a tool to start editing this created map.</div>
+          </div>
+          <div class="detailSection">
+            <div class="detailSectionTitle">Selection Inspector</div>
+            <div id="detail-empty" class="detailNote">Select a path or spot on the map to edit its name, tag, heat, and visuals.</div>
+            <div id="detail-form" class="detailForm hidden">
+              <label class="detailLabel" for="detail-item-name">Name</label>
+              <input id="detail-item-name" class="detailInput" type="text" placeholder="Enter item name" />
+              <label class="detailLabel" for="detail-item-tag">Tag</label>
+              <input id="detail-item-tag" class="detailInput" type="text" placeholder="Enter tag" />
+              <label class="detailLabel" for="detail-item-details">Details</label>
+              <textarea id="detail-item-details" class="detailTextarea" rows="4" placeholder="Info, detail, visible viewer notes"></textarea>
+              <label class="detailLabel" for="detail-item-heat">Heat 1-100</label>
+              <input id="detail-item-heat" class="detailRange" type="range" min="1" max="100" value="50" />
+              <div class="detailHeatBar"><span id="detail-item-heat-value">50</span></div>
+              <div class="detailFieldRow">
+                <div>
+                  <label class="detailLabel" for="detail-item-color">Color</label>
+                  <input id="detail-item-color" class="detailColor" type="color" value="#ff8c00" />
+                </div>
+                <div>
+                  <label class="detailLabel" for="detail-item-opacity">Opacity</label>
+                  <input id="detail-item-opacity" class="detailInput" type="number" min="0.1" max="1" step="0.1" value="0.35" />
+                </div>
+              </div>
+              <div id="detail-path-fields" class="hidden">
+                <div class="detailFieldRow">
+                  <div>
+                    <label class="detailLabel" for="detail-path-type">Path Type</label>
+                    <select id="detail-path-type" class="detailSelect">
+                      <option value="main">Main Orange</option>
+                      <option value="corridor">Corridor Blue</option>
+                      <option value="small">Small Path Green</option>
+                      <option value="shortcut">Shortcut Faint Red</option>
+                      <option value="custom">Custom</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="detailLabel" for="detail-path-width">Thickness</label>
+                    <input id="detail-path-width" class="detailInput" type="number" min="2" max="24" step="1" value="4" />
+                  </div>
+                </div>
+                <div class="detailFieldRow">
+                  <div>
+                    <label class="detailLabel" for="detail-path-marking">Street Marking</label>
+                    <select id="detail-path-marking" class="detailSelect">
+                      <option value="moving-dots">Moving White Dot</option>
+                      <option value="dashed-center">Dashed Center</option>
+                      <option value="double-edge">Double Edge</option>
+                      <option value="solid-center">Solid Center</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="detailLabel" for="detail-path-radius">Path Radius</label>
+                    <input id="detail-path-radius" class="detailInput" type="number" min="0" max="5000" step="10" value="0" />
+                  </div>
+                </div>
+                <div class="detailFieldRow">
+                  <div>
+                    <label class="detailLabel" for="detail-path-zone-enabled">Pipe Range</label>
+                    <select id="detail-path-zone-enabled" class="detailSelect">
+                      <option value="off">No path range</option>
+                      <option value="on">Show pipe range</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div id="detail-radius-fields">
+                <div class="detailFieldRow">
+                  <div>
+                    <label class="detailLabel" for="detail-item-radius">Range</label>
+                    <input id="detail-item-radius" class="detailInput" type="number" min="10" max="5000" step="10" value="120" />
+                  </div>
+                  <div>
+                    <label class="detailLabel" for="detail-item-shape">Shape</label>
+                    <select id="detail-item-shape" class="detailSelect">
+                      <option value="circle">Circle</option>
+                      <option value="square">Square</option>
+                      <option value="point">Point</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="detailFormActions">
+                <button id="delete-detail-item" class="trimBtn trimBtnAlt" type="button">Delete</button>
+              </div>
+            </div>
+          </div>
+          <div class="detailSection">
+            <div class="detailSectionTitle">Viewer Metadata</div>
+            <div id="detail-meta-panel" class="detailMetaPanel">Viewer mode shows read-only metadata for the current map, selected paths, and selected spots.</div>
+          </div>
+          <details class="detailSection detailAdvancedSection">
+            <summary class="detailAdvancedToggle">
+              <span class="material-symbols-outlined">tune</span>
+              <span>Advanced</span>
+            </summary>
+            <div class="detailAdvancedBody">
+              <div class="detailSectionTitle">Image Sharpening</div>
+              <label class="detailLabel" for="detail-ai-model">Sharpening Profile</label>
+              <select id="detail-ai-model" class="detailSelect">
+                <option value="edsr_x4">EDSR x4</option>
+                <option value="lapsrn_x4">LapSRN x4</option>
+                <option value="fsrcnn_x2">FSRCNN x2</option>
+                <option value="espcn_x2">ESPCN x2</option>
+              </select>
+              <div class="detailStatusRow">
+                <button id="detail-build-enhanced" class="homeBtn detailSaveBtn" type="button"><span class="material-symbols-outlined">auto_awesome</span><span>Build Sharpened View</span></button>
+                <button id="detail-toggle-enhanced" class="editorBackBtn" type="button"><span class="material-symbols-outlined">image</span><span>Show Sharpened</span></button>
+              </div>
+              <div id="detail-ai-status" class="detailNote">Hidden advanced image processing tools for local sharpening and enhanced map review.</div>
+            </div>
+          </details>
+        </aside>
+        <section class="detailMapStage">
+          <div id="detail-map-canvas" class="detailMapCanvas" aria-label="Created map detail canvas"></div>
+        </section>
+      </section>
+    </main>
+    <div id="editor-screen" class="editorScreen hidden">
     <div id="map" class="mapStage" aria-label="Map view">
+      <aside class="editorHeader" aria-label="Map editor header">
+        <button id="back-home" class="editorBackBtn" type="button">Back</button>
+        <div class="editorHeaderText">
+          <div class="editorHeaderTitle">Map Selector</div>
+          <div id="editor-selection-summary" class="editorHeaderSummary">No active trimmed selection yet.</div>
+        </div>
+      </aside>
       <aside class="drawMenu" id="draw-menu">
+        <div class="drawMenuTitle">View</div>
+        <button class="drawBtn" id="toggle-view" type="button"><span class="toolBtnMain">Satellite View</span><span class="toolBtnHint">Toggle base map</span></button>
+        <button class="drawBtn drawBtnAlt" id="switch-satellite-provider" type="button"><span class="toolBtnMain">Satellite: Esri</span><span class="toolBtnHint">Cycle providers</span></button>
         <div class="drawMenuTitle">Draw</div>
-        <button class="drawBtn" id="add-point" type="button">Add Point</button>
-        <button class="drawBtn drawBtnAlt" id="remove-point" type="button">Remove Point</button>
+        <button class="drawBtn" id="add-point" type="button"><span class="toolBtnMain">Add Point</span><span class="toolBtnHint">Tap boundary points</span></button>
+        <button class="drawBtn drawBtnAlt" id="remove-point" type="button"><span class="toolBtnMain">Remove Point</span><span class="toolBtnHint">Undo last point</span></button>
         <div class="drawStatus" id="draw-status">Mode: View</div>
         <div class="drawMenuTitle">Discover</div>
-        <button class="drawBtn" id="scan-view" type="button">Scan View</button>
-        <button class="drawBtn drawBtnAlt" id="scan-area" type="button">Scan Area</button>
+        <button class="drawBtn" id="scan-view" type="button"><span class="toolBtnMain">Scan View</span><span class="toolBtnHint">Current viewport</span></button>
+        <button class="drawBtn drawBtnAlt" id="scan-area" type="button"><span class="toolBtnMain">Scan Area</span><span class="toolBtnHint">Selected boundary</span></button>
         <div class="discoverStatus" id="discover-status">No discovery yet</div>
       </aside>
       <form id="search-form" class="searchBar" autocomplete="off">
@@ -31,11 +233,12 @@
         <span class="compassSouth">S</span>
       </aside>
       <aside class="toolDock" aria-label="Quick map tools">
+        <button id="trim-selection" class="dockBtn dockBtnAlt" type="button">Trim</button>
         <button id="show-select" class="dockBtn dockBtnAlt" type="button">Select</button>
         <button id="scan-lasso" class="dockBtn" type="button">Lasso</button>
         <button id="show-location" class="dockBtn dockBtnAlt" type="button">Locate</button>
       </aside>
-      <aside id="selection-panel" class="selectionPanel" aria-label="Selection tools">
+      <aside id="selection-panel" class="selectionPanel hidden" aria-label="Selection tools">
         <div class="selectionHeader">
           <span>Select Area</span>
           <button id="selection-toggle" class="discoverToggle" type="button">Hide</button>
@@ -62,6 +265,19 @@
         <div id="discover-tags" class="discoverTags"></div>
         <div id="discover-list" class="discoverList"></div>
       </aside>
+      <div id="trim-modal" class="trimModal hidden" aria-label="Trim confirmation">
+        <div class="trimDialog">
+          <div class="trimTitle">Confirm Trim Selection</div>
+          <div id="trim-research" class="trimResearch">Researching selected area...</div>
+          <label class="trimLabel" for="trim-title-input">Map Title</label>
+          <input id="trim-title-input" class="trimInput" type="text" placeholder="Enter map title" />
+          <div class="trimActions">
+            <button id="trim-cancel" class="trimBtn trimBtnAlt" type="button">Cancel</button>
+            <button id="trim-save" class="trimBtn" type="button">Save Map</button>
+          </div>
+        </div>
+      </div>
+    </div>
     </div>
     <script src="./node_modules/leaflet/dist/leaflet.js"></script>
     <script src="./app.js"></script>

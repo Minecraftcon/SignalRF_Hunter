@@ -1,0 +1,51 @@
+{
+  "service": {
+    "host": "127.0.0.1",
+    "port": 4183
+  },
+  "paths": {
+    "cache_dir": "cache",
+    "output_dir": "output",
+    "models_dir": "models"
+  },
+  "defaults": {
+    "model": "edsr_x4",
+    "fallback": "bicubic",
+    "jpeg_quality": 97
+  },
+  "models": {
+    "edsr_x4": {
+      "engine": "opencv_dnn_superres",
+      "opencv_name": "edsr",
+      "scale": 4,
+      "file": "EDSR_x4.pb",
+      "download_url": "https://github.com/Saafke/EDSR_Tensorflow/raw/master/models/EDSR_x4.pb"
+    },
+    "lapsrn_x4": {
+      "engine": "opencv_dnn_superres",
+      "opencv_name": "lapsrn",
+      "scale": 4,
+      "file": "LapSRN_x4.pb",
+      "download_url": "https://github.com/fannymonori/TF-LapSRN/raw/master/export/LapSRN_x4.pb"
+    },
+    "fsrcnn_x2": {
+      "engine": "opencv_dnn_superres",
+      "opencv_name": "fsrcnn",
+      "scale": 2,
+      "file": "FSRCNN_x2.pb",
+      "download_url": "https://github.com/Saafke/FSRCNN_Tensorflow/raw/master/models/FSRCNN_x2.pb"
+    },
+    "espcn_x2": {
+      "engine": "opencv_dnn_superres",
+      "opencv_name": "espcn",
+      "scale": 2,
+      "file": "ESPCN_x2.pb",
+      "download_url": "https://github.com/fannymonori/TF-ESPCN/raw/master/export/ESPCN_x2.pb"
+    },
+    "realesr_general_x4v3": {
+      "engine": "external_future_backend",
+      "scale": 4,
+      "note": "Reserved for a heavier backend later."
+    }
+  }
+}

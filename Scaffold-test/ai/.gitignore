@@ -1,0 +1,9 @@
+.ai.log
+ai-service.log
+.venv/
+__pycache__/
+cache/*
+!cache/.gitkeep
+output/*
+!output/.gitkeep
+tile_jobs/

@@ -15,6 +15,7 @@ PORT = int(os.environ.get("PORT", "4173"))
 URL = f"http://127.0.0.1:{PORT}"
 PID_FILE = os.path.join(ROOT, ".server.pid")
 LOG_FILE = os.path.join(ROOT, ".server.log")
+RUNTIME_LOG_FILE = os.path.join(ROOT, "runtime.log")
 VERBOSE = 0
 
 
@@ -122,9 +123,14 @@ def open_browser():
 
 def start_server():
     node = os.environ.get("NODE", "node")
+    with open(LOG_FILE, "w", encoding="utf-8"):
+        pass
+    with open(RUNTIME_LOG_FILE, "w", encoding="utf-8"):
+        pass
     log_handle = open(LOG_FILE, "a", encoding="utf-8")
     debug(1, f"starting node server with {node} in {ROOT}")
     debug(2, f"server log -> {LOG_FILE}")
+    debug(2, f"runtime log -> {RUNTIME_LOG_FILE}")
     proc = subprocess.Popen(
         [node, "server.js"],
         cwd=ROOT,

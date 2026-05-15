@@ -28,6 +28,415 @@ body {
   overflow: hidden;
 }
 
+.hidden {
+  display: none !important;
+}
+
+.homeScreen.hidden,
+.editorScreen.hidden,
+.createdScreen.hidden,
+.detailScreen.hidden {
+  display: none;
+}
+
+.homeScreen,
+.createdScreen,
+.detailScreen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 18px;
+  background:
+    radial-gradient(circle at top left, rgba(119, 214, 255, 0.12), transparent 32%),
+    linear-gradient(160deg, #071018 0%, #0b1620 56%, #0f1d29 100%);
+}
+
+.homeScreen {
+  display: grid;
+  grid-template-columns: minmax(320px, 460px) minmax(320px, 1fr);
+  gap: 18px;
+}
+
+.homeHero,
+.homeLibrary,
+.createdShell {
+  border: 1px solid rgba(119, 214, 255, 0.16);
+  background: rgba(6, 10, 14, 0.7);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(14px);
+}
+
+.homeHero {
+  padding: 24px;
+}
+
+.homeEyebrow {
+  color: var(--debug-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font: 11px/1.2 "Iosevka", "JetBrains Mono", monospace;
+}
+
+.homeTitle {
+  margin: 10px 0 12px;
+  color: #ffffff;
+  font: 700 34px/1 "Iosevka", "JetBrains Mono", monospace;
+}
+
+.homeText {
+  margin: 0 0 18px;
+  color: var(--debug-muted);
+  font: 13px/1.5 "Iosevka", "JetBrains Mono", monospace;
+}
+
+.homeActions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.homeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(119, 214, 255, 0.16);
+  background: #77d6ff;
+  color: #051018;
+  padding: 12px 16px;
+  cursor: pointer;
+  font: 700 13px/1.2 "Iosevka", "JetBrains Mono", monospace;
+}
+
+.homeBtnAlt {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--debug-text);
+}
+
+.homeLibrary {
+  padding: 20px;
+  overflow: auto;
+}
+
+.createdScreen {
+  display: block;
+}
+
+.detailScreen {
+  display: block;
+}
+
+.createdShell {
+  width: min(1040px, calc(100vw - 36px));
+  max-width: 100%;
+  height: calc(100vh - 36px);
+  margin: 0 auto;
+  padding: 18px;
+  overflow: auto;
+}
+
+.createdHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.createdHeaderText {
+  flex: 1;
+}
+
+.createdAddBtn {
+  margin-left: auto;
+}
+
+.detailShell {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 16px;
+  width: calc(100vw - 36px);
+  height: calc(100vh - 36px);
+  margin: 0 auto;
+}
+
+.detailSidebar,
+.detailMapStage {
+  border: 1px solid rgba(119, 214, 255, 0.16);
+  background: rgba(6, 10, 14, 0.7);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(14px);
+}
+
+.detailSidebar {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+  gap: 12px;
+  padding: 16px;
+  overflow: auto;
+}
+
+.detailMapStage {
+  position: relative;
+  overflow: hidden;
+}
+
+.detailMapCanvas {
+  width: 100%;
+  height: 100%;
+  background: #dbe7f1;
+}
+
+.detailHeader {
+  display: grid;
+  gap: 10px;
+}
+
+.detailHeaderActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.detailHeaderActions .editorBackBtn.active {
+  background: rgba(119, 214, 255, 0.18);
+}
+
+.detailSection {
+  padding: 12px;
+  border: 1px solid rgba(119, 214, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.detailAdvancedSection {
+  padding: 0;
+  overflow: hidden;
+}
+
+.detailAdvancedToggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  cursor: pointer;
+  color: var(--debug-text);
+  font: 12px/1.2 "Iosevka", "JetBrains Mono", monospace;
+  list-style: none;
+  user-select: none;
+}
+
+.detailAdvancedToggle::-webkit-details-marker {
+  display: none;
+}
+
+.detailAdvancedSection[open] .detailAdvancedToggle {
+  border-bottom: 1px solid rgba(119, 214, 255, 0.12);
+  background: rgba(119, 214, 255, 0.06);
+}
+
+.detailAdvancedBody {
+  padding: 12px;
+}
+
+.detailSectionTitle {
+  margin-bottom: 10px;
+  color: var(--debug-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font: 11px/1.2 "Iosevka", "JetBrains Mono", monospace;
+}
+
+.detailLabel {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--debug-text);
+  font: 11px/1.2 "Iosevka", "JetBrains Mono", monospace;
+}
+
+.detailInput,
+.detailTextarea,
+.detailSelect {
+  width: 100%;
+  margin-bottom: 10px;
+  border: 1px solid rgba(119, 214, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+  padding: 10px 12px;
+  font: 12px/1.4 "Iosevka", "JetBrains Mono", monospace;
+}
+
+.detailTextarea {
+  resize: vertical;
+  min-height: 88px;
+}
+
+.detailRange {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.detailHeatBar {
+  position: relative;
+  height: 18px;
+  margin-bottom: 10px;
+  border: 1px solid rgba(119, 214, 255, 0.12);
+  background: linear-gradient(90deg, #4d7cff 0%, #2dd787 50%, #ff5959 100%);
+}
+
+.detailHeatBar span {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #041018;
+  font: 700 11px/1 "Iosevka", "JetBrains Mono", monospace;
+}
+
+.detailFieldRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.detailColor {
+  width: 100%;
+  height: 42px;
+  border: 1px solid rgba(119, 214, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.detailStatusRow,
+.detailFormActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.detailChip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid rgba(119, 214, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--debug-text);
+  font: 11px/1 "Iosevka", "JetBrains Mono", monospace;
+}
+
+.detailChip.isEdited {
+  border-color: rgba(80, 225, 142, 0.28);
+  background: rgba(80, 225, 142, 0.12);
+  color: #baf7cb;
+}
+
+.detailSaveBtn {
+  padding: 10px 12px;
+}
+
+.detailToolGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.detailToolBtn {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  justify-content: flex-start;
+  border: 1px solid rgba(119, 214, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--debug-text);
+  padding: 10px;
+  cursor: pointer;
+  font: 12px/1.2 "Iosevka", "JetBrains Mono", monospace;
+  transition: background 120ms ease, border-color 120ms ease, transform 120ms ease, opacity 120ms ease;
+}
+
+.detailToolBtn.active {
+  background: rgba(119, 214, 255, 0.18);
+  border-color: rgba(119, 214, 255, 0.34);
+  transform: translateY(-1px);
+}
+
+.detailToolBtnAlt {
+  border-color: rgba(255, 184, 77, 0.22);
+}
+
+.detailToolText {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+}
+
+.toolBtnMain {
+  display: block;
+}
+
+.toolBtnHint {
+  display: block;
+  color: var(--debug-muted);
+  font: 10px/1.3 "Iosevka", "JetBrains Mono", monospace;
+}
+
+.detailToolBtn.active .toolBtnHint {
+  color: rgba(5, 16, 24, 0.78);
+}
+
+.detailNote {
+  color: var(--debug-muted);
+  font: 11px/1.5 "Iosevka", "JetBrains Mono", monospace;
+}
+
+.detailMetaPanel {
+  white-space: pre-wrap;
+  color: var(--debug-text);
+  font: 11px/1.55 "Iosevka", "JetBrains Mono", monospace;
+}
+
+.detailDragHandle {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  background: #ff8c00;
+  box-shadow: 0 0 0 4px rgba(255, 140, 0, 0.2);
+}
+
+.detailVertexHandle {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  background: #77d6ff;
+  box-shadow: 0 0 0 4px rgba(119, 214, 255, 0.2);
+}
+
+.roadmapDash {
+  stroke: rgba(255, 255, 255, 0.95);
+  stroke-dasharray: 10 14;
+  animation: flowDash 1.2s linear infinite;
+}
+
+.roadmapBase {
+  filter: drop-shadow(0 0 4px rgba(255, 140, 0, 0.45));
+}
+
+.pathRangePipe {
+  filter: drop-shadow(0 0 10px rgba(119, 214, 255, 0.2));
+}
+
+.homeSectionTitle {
+  margin-bottom: 12px;
+  color: var(--debug-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font: 11px/1.2 "Iosevka", "JetBrains Mono", monospace;
+}
+
+.editorScreen {
+  position: fixed;
+  inset: 0;
+}
+
 .mapStage {
   position: fixed;
   inset: 0;
@@ -68,12 +477,207 @@ body {
   cursor: crosshair;
 }
 
+.editorHeader {
+  position: fixed;
+  left: 10px;
+  top: 10px;
+  z-index: 4800;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(460px, calc(100vw - 20px));
+  padding: 10px;
+  border: 1px solid rgba(119, 214, 255, 0.16);
+  background: rgba(6, 10, 14, 0.84);
+  color: var(--debug-text);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(14px);
+}
+
+.leaflet-control-zoomlevel {
+  margin-top: 8px;
+  margin-left: 10px;
+  color: #ffffff;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  font: 12px/1 "Iosevka", "JetBrains Mono", monospace;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+
+.editorBackBtn {
+  border: 1px solid rgba(119, 214, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--debug-text);
+  padding: 10px 12px;
+  cursor: pointer;
+  font: 12px/1 "Iosevka", "JetBrains Mono", monospace;
+}
+
+.editorHeaderTitle {
+  color: #ffffff;
+  font: 700 16px/1.1 "Iosevka", "JetBrains Mono", monospace;
+}
+
+.editorHeaderSummary {
+  margin-top: 4px;
+  color: var(--debug-muted);
+  font: 11px/1.35 "Iosevka", "JetBrains Mono", monospace;
+}
+
+.createdMapsList {
+  display: grid;
+  gap: 8px;
+}
+
+.createdMapCard {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  border: 1px solid rgba(119, 214, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 8px;
+  cursor: pointer;
+}
+
+.createdMapCard:hover,
+.createdMapCard.active {
+  background: rgba(119, 214, 255, 0.1);
+}
+
+.createdMapTitle {
+  color: #ffffff;
+  margin-bottom: 6px;
+}
+
+.createdMapText {
+  min-width: 0;
+}
+
+.createdMapTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 7px 0 6px;
+}
+
+.createdMapStateRow,
+.createdMapQuickRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  flex-wrap: wrap;
+}
+
+.createdMapState {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px solid rgba(119, 214, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--debug-muted);
+  font: 11px/1 "Iosevka", "JetBrains Mono", monospace;
+}
+
+.createdMapState.isEdited {
+  border-color: rgba(80, 225, 142, 0.28);
+  background: rgba(80, 225, 142, 0.12);
+  color: #baf7cb;
+}
+
+.createdMapQuickBtn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 184, 77, 0.2);
+  background: rgba(255, 184, 77, 0.08);
+  color: #ffd18d;
+  font: 11px/1 "Iosevka", "JetBrains Mono", monospace;
+}
+
+.createdMapTag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border: 1px solid rgba(119, 214, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--debug-text);
+  font: 11px/1 "Iosevka", "JetBrains Mono", monospace;
+  white-space: nowrap;
+}
+
+.createdMapTag.isNormal {
+  border-color: rgba(255, 184, 77, 0.28);
+  background: rgba(255, 184, 77, 0.1);
+  color: #ffd18d;
+}
+
+.createdMapTag.isImaged {
+  border-color: rgba(119, 214, 255, 0.28);
+  background: rgba(119, 214, 255, 0.12);
+  color: #bdefff;
+}
+
+.createdMapMeta {
+  color: var(--debug-muted);
+  font-size: 11px;
+}
+
+.createdMapThumb {
+  width: 140px;
+  height: 92px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.createdMapPreview {
+  padding: 14px;
+  border-left: 2px solid rgba(119, 214, 255, 0.3);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--debug-muted);
+}
+
+.createdMapCardActions {
+  display: grid;
+  gap: 8px;
+}
+
+.iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(119, 214, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--debug-text);
+  cursor: pointer;
+}
+
+.material-symbols-outlined {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.miniMapFrame {
+  width: 140px;
+  height: 92px;
+  overflow: hidden;
+  border: 1px solid rgba(119, 214, 255, 0.12);
+}
+
 .drawMenu {
   position: fixed;
   left: 10px;
   top: 290px;
   z-index: 4600;
-  width: 118px;
+  width: 170px;
   display: grid;
   gap: 6px;
   padding: 10px;
@@ -98,7 +702,8 @@ body {
 
 .drawStatus {
   color: var(--debug-muted);
-  padding-top: 4px;
+  padding: 6px 8px 2px;
+  border-left: 2px solid rgba(119, 214, 255, 0.18);
 }
 
 .discoverStatus {
@@ -108,9 +713,12 @@ body {
 
 .drawStatus.active {
   color: #ffffff;
+  border-left-color: #77d6ff;
 }
 
 .drawBtn {
+  display: grid;
+  gap: 3px;
   border: 1px solid rgba(119, 214, 255, 0.12);
   background: rgba(255, 255, 255, 0.06);
   color: var(--debug-text);
@@ -118,16 +726,33 @@ body {
   text-align: left;
   cursor: pointer;
   font: 12px/1.2 "Iosevka", "JetBrains Mono", monospace;
+  transition: background 120ms ease, border-color 120ms ease, transform 120ms ease, opacity 120ms ease;
 }
 
 .drawBtn.active {
   background: #77d6ff;
   color: #051018;
   font-weight: 700;
+  border-color: rgba(119, 214, 255, 0.5);
+  transform: translateY(-1px);
+}
+
+.drawBtn.active .toolBtnHint {
+  color: rgba(5, 16, 24, 0.78);
 }
 
 .drawBtnAlt {
   background: rgba(255, 255, 255, 0.03);
+}
+
+.drawBtn:disabled,
+.detailToolBtn:disabled,
+.selectionBtn:disabled,
+.dockBtn:disabled,
+.selectionWideBtn:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+  transform: none;
 }
 
 .debugHud {
@@ -435,6 +1060,83 @@ body {
   display: none;
 }
 
+.trimModal {
+  position: fixed;
+  inset: 0;
+  z-index: 4900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(3, 8, 12, 0.68);
+}
+
+.trimModal.hidden {
+  display: none;
+}
+
+.trimDialog {
+  width: min(460px, calc(100vw - 24px));
+  padding: 14px;
+  border: 1px solid rgba(119, 214, 255, 0.18);
+  background: rgba(6, 10, 14, 0.96);
+  color: var(--debug-text);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.34);
+}
+
+.trimTitle {
+  color: #ffffff;
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+
+.trimResearch {
+  color: var(--debug-muted);
+  margin-bottom: 12px;
+  white-space: pre-wrap;
+}
+
+.trimLabel {
+  display: block;
+  color: var(--debug-muted);
+  margin-bottom: 6px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.trimInput {
+  width: 100%;
+  border: 1px solid rgba(119, 214, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--debug-text);
+  padding: 12px 12px;
+  font: 13px/1.2 "Iosevka", "JetBrains Mono", monospace;
+}
+
+.trimActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.trimBtn {
+  border: 1px solid rgba(119, 214, 255, 0.16);
+  background: #77d6ff;
+  color: #051018;
+  padding: 9px 12px;
+  cursor: pointer;
+  font: 12px/1.2 "Iosevka", "JetBrains Mono", monospace;
+  font-weight: 700;
+}
+
+.trimBtnAlt {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--debug-text);
+  font-weight: 400;
+}
+
 .selectionPanel.collapsed .selectionGrid,
 .selectionPanel.collapsed .selectionWideBtn,
 .selectionPanel.collapsed .selectionStatus {
@@ -662,6 +1364,16 @@ body {
   box-shadow: 0 0 0 5px rgba(255, 140, 0, 0.22);
 }
 
+.selectionResizeHandle {
+  background: #77d6ff;
+  box-shadow: 0 0 0 5px rgba(119, 214, 255, 0.22);
+}
+
+.selectionResizeHandle {
+  background: #77d6ff;
+  box-shadow: 0 0 0 5px rgba(119, 214, 255, 0.22);
+}
+
 @keyframes flowDash {
   from {
     stroke-dashoffset: 0;
@@ -684,6 +1396,52 @@ body {
 
   .debugHud {
     width: min(320px, calc(100vw - 24px));
+  }
+  .homeScreen {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+
+  .createdShell {
+    width: calc(100vw - 24px);
+    height: calc(100vh - 24px);
+    padding: 12px;
+  }
+
+  .detailShell {
+    grid-template-columns: 1fr;
+    width: calc(100vw - 24px);
+    height: auto;
+  }
+
+  .detailSidebar {
+    max-height: 52vh;
+  }
+
+  .detailMapStage {
+    min-height: 44vh;
+  }
+
+  .createdHeader {
+    flex-wrap: wrap;
+  }
+
+  .createdMapCard {
+    grid-template-columns: 1fr;
+  }
+
+  .createdMapThumb,
+  .miniMapFrame {
+    width: 100%;
+  }
+
+  .detailToolGrid,
+  .detailFieldRow {
+    grid-template-columns: 1fr;
+  }
+
+  .editorHeader {
+    max-width: calc(100vw - 24px);
   }
 
   .drawMenu {
