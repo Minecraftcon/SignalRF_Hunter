@@ -1,0 +1,14 @@
+{
+  "name": "signal-hunt-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "seed": "node src/seed-firestore.js",
+    "check": "node --check src/firebase-admin.js && node --check src/schema.js && node --check src/seed-firestore.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "firebase-admin": "^13.5.0"
+  }
+}

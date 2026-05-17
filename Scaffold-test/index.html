@@ -32,8 +32,11 @@
             <div class="editorHeaderTitle">Created Maps</div>
             <div class="editorHeaderSummary">Saved map portions with real preview thumbnails, edit states, and map tools.</div>
           </div>
+          <button id="import-maps-button" class="editorBackBtn" type="button"><span class="material-symbols-outlined">upload_file</span><span>Import</span></button>
+          <button id="export-maps-button" class="editorBackBtn" type="button"><span class="material-symbols-outlined">download</span><span>Export</span></button>
           <button id="add-map-from-created" class="homeBtn createdAddBtn" type="button"><span class="material-symbols-outlined">add</span><span>Add Map</span></button>
         </div>
+        <input id="import-maps-input" type="file" accept="application/json,.json" class="hidden" />
         <div id="created-maps-list" class="createdMapsList createdMapsScreenList"></div>
       </section>
     </main>

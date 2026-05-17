@@ -117,6 +117,9 @@ const openCreatedButton = document.getElementById('open-created');
 const backHomeButton = document.getElementById('back-home');
 const backHomeFromCreatedButton = document.getElementById('back-home-from-created');
 const addMapFromCreatedButton = document.getElementById('add-map-from-created');
+const importMapsButton = document.getElementById('import-maps-button');
+const exportMapsButton = document.getElementById('export-maps-button');
+const importMapsInput = document.getElementById('import-maps-input');
 const createdMapsList = document.getElementById('created-maps-list');
 const backToCreatedButton = document.getElementById('back-to-created');
 const detailMapTitle = document.getElementById('detail-map-title');
@@ -173,7 +176,7 @@ const discoverSummary = document.getElementById('discover-summary');
 const discoverTags = document.getElementById('discover-tags');
 const discoverList = document.getElementById('discover-list');
 
-if (!window.L || !mapNode || !mapCanvas || !searchForm || !searchInput || !searchSuggestions || !drawOverlay || !toggleViewButton || !switchSatelliteProviderButton || !addPointButton || !removePointButton || !drawStatus || !scanViewButton || !scanAreaButton || !discoverStatus || !discoverPanel || !discoverToggle || !scanLassoButton || !showLocationButton || !trimSelectionButton || !showSelectButton || !selectionPanel || !selectionToggle || !selectionCurrentButton || !selectionStatus || !selectionButtons.length || !homeScreen || !createdScreen || !detailScreen || !editorScreen || !openEditorButton || !openCreatedButton || !backHomeButton || !backHomeFromCreatedButton || !addMapFromCreatedButton || !createdMapsList || !backToCreatedButton || !detailMapTitle || !detailMapSummary || !detailStateNameInput || !detailStateChip || !saveDetailMapButton || !detailAiModel || !detailBuildEnhancedButton || !detailToggleEnhancedButton || !detailAiStatus || !detailToggleViewerButton || !detailToggleBaseButton || !detailSwitchProviderButton || !detailHideRestButton || !toolDefinePathButton || !detailToolButtons.length || !detailSpotButtons.length || !snapPathButton || !resetRouteButton || !detectZonePathsButton || !traceConnectPathsButton || !finishPathButton || !cancelToolButton || !detailToolStatus || !detailEmpty || !detailForm || !detailItemName || !detailItemTag || !detailItemDetails || !detailItemHeat || !detailItemHeatValue || !detailItemColor || !detailItemOpacity || !detailPathFields || !detailPathType || !detailPathWidth || !detailPathMarking || !detailPathRadius || !detailPathZoneEnabled || !detailRadiusFields || !detailItemRadius || !detailItemShape || !deleteDetailItemButton || !detailMetaPanel || !detailMapCanvas || !editorSelectionSummary || !trimModal || !trimResearch || !trimTitleInput || !trimCancelButton || !trimSaveButton || !discoverSummary || !discoverTags || !discoverList) {
+if (!window.L || !mapNode || !mapCanvas || !searchForm || !searchInput || !searchSuggestions || !drawOverlay || !toggleViewButton || !switchSatelliteProviderButton || !addPointButton || !removePointButton || !drawStatus || !scanViewButton || !scanAreaButton || !discoverStatus || !discoverPanel || !discoverToggle || !scanLassoButton || !showLocationButton || !trimSelectionButton || !showSelectButton || !selectionPanel || !selectionToggle || !selectionCurrentButton || !selectionStatus || !selectionButtons.length || !homeScreen || !createdScreen || !detailScreen || !editorScreen || !openEditorButton || !openCreatedButton || !backHomeButton || !backHomeFromCreatedButton || !addMapFromCreatedButton || !importMapsButton || !exportMapsButton || !importMapsInput || !createdMapsList || !backToCreatedButton || !detailMapTitle || !detailMapSummary || !detailStateNameInput || !detailStateChip || !saveDetailMapButton || !detailAiModel || !detailBuildEnhancedButton || !detailToggleEnhancedButton || !detailAiStatus || !detailToggleViewerButton || !detailToggleBaseButton || !detailSwitchProviderButton || !detailHideRestButton || !toolDefinePathButton || !detailToolButtons.length || !detailSpotButtons.length || !snapPathButton || !resetRouteButton || !detectZonePathsButton || !traceConnectPathsButton || !finishPathButton || !cancelToolButton || !detailToolStatus || !detailEmpty || !detailForm || !detailItemName || !detailItemTag || !detailItemDetails || !detailItemHeat || !detailItemHeatValue || !detailItemColor || !detailItemOpacity || !detailPathFields || !detailPathType || !detailPathWidth || !detailPathMarking || !detailPathRadius || !detailPathZoneEnabled || !detailRadiusFields || !detailItemRadius || !detailItemShape || !deleteDetailItemButton || !detailMetaPanel || !detailMapCanvas || !editorSelectionSummary || !trimModal || !trimResearch || !trimTitleInput || !trimCancelButton || !trimSaveButton || !discoverSummary || !discoverTags || !discoverList) {
   debug.add('error', 'missing map UI nodes or Leaflet');
   throw new Error('Missing map UI nodes or Leaflet');
 }
@@ -316,6 +319,15 @@ const OVERPASS_ENDPOINTS = [
   'https://overpass.kumi.systems/api/interpreter',
 ];
 const CREATED_MAPS_STORAGE_KEY = 'srf-created-maps-v1';
+const SERVER_MAP_STORAGE_ENDPOINT = '/api/storage/maps';
+const autosaveState = {
+  timer: 0,
+  inFlight: false,
+  lastSavedHash: '',
+  loadedFromServer: false,
+  storageRoot: '',
+};
+const NAMED_LOCAL_MAP_KEY_PREFIX = 'srf-created-map::';
 
 const TILE_PROVIDERS = [
   {
@@ -1385,6 +1397,51 @@ function polygonCenter(points) {
 
 function saveCreatedMapsToStorage() {
   localStorage.setItem(CREATED_MAPS_STORAGE_KEY, JSON.stringify(controlState.createdMaps));
+  persistNamedLocalMapEntries();
+  queueServerAutosave('created-maps-updated');
+}
+
+function localMapStorageKey(savedMap = {}) {
+  const name = String(savedMap.title || savedMap.id || 'untitled')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'untitled';
+  return `${NAMED_LOCAL_MAP_KEY_PREFIX}${name}`;
+}
+
+function persistNamedLocalMapEntries() {
+  const nextKeys = new Set(controlState.createdMaps.map((savedMap) => localMapStorageKey(savedMap)));
+  for (let index = 0; index < localStorage.length; index += 1) {
+    const key = localStorage.key(index);
+    if (!key || !key.startsWith(NAMED_LOCAL_MAP_KEY_PREFIX)) continue;
+    if (!nextKeys.has(key)) {
+      localStorage.removeItem(key);
+      index -= 1;
+    }
+  }
+  controlState.createdMaps.forEach((savedMap, index) => {
+    localStorage.setItem(localMapStorageKey(savedMap), JSON.stringify({
+      schemaVersion: 1,
+      savedAt: new Date().toISOString(),
+      order: index,
+      map: savedMap,
+    }));
+  });
+}
+
+function saveSingleMapToLocalStorage(savedMap) {
+  const key = localMapStorageKey(savedMap);
+  localStorage.setItem(key, JSON.stringify({
+    schemaVersion: 1,
+    savedAt: new Date().toISOString(),
+    map: savedMap,
+  }));
+  debug.add('ok', `saved local copy -> ${savedMap.title}`);
+}
+
+function hasLocalNamedSave(savedMap) {
+  return Boolean(localStorage.getItem(localMapStorageKey(savedMap)));
 }
 
 function buildMapImageTags(savedMap = {}) {
@@ -1485,6 +1542,80 @@ function buildDefaultMapDetails() {
   };
 }
 
+function buildPersistentAppState() {
+  return {
+    schemaVersion: 1,
+    selectedMapId: controlState.selectedMapId || '',
+    currentViewMode,
+    currentTileProviderIndex,
+    detailBaseMode: detailState.baseMode,
+    detailProviderIndex: detailState.providerIndex,
+    pendingTrim: controlState.pendingTrim || null,
+    homeMapView: {
+      center: {
+        lat: Number(map.getCenter().lat.toFixed(6)),
+        lng: Number(map.getCenter().lng.toFixed(6)),
+      },
+      zoom: map.getZoom(),
+    },
+    detailMapView: {
+      center: {
+        lat: Number(detailMap.getCenter().lat.toFixed(6)),
+        lng: Number(detailMap.getCenter().lng.toFixed(6)),
+      },
+      zoom: detailMap.getZoom(),
+    },
+  };
+}
+
+function buildServerStoragePayload() {
+  return {
+    createdMaps: controlState.createdMaps,
+    appState: buildPersistentAppState(),
+  };
+}
+
+function queueServerAutosave(reason = 'update') {
+  window.clearTimeout(autosaveState.timer);
+  autosaveState.timer = window.setTimeout(() => {
+    persistCreatedMapsToServer(reason);
+  }, 350);
+}
+
+async function persistCreatedMapsToServer(reason = 'update') {
+  if (autosaveState.inFlight) {
+    queueServerAutosave(`${reason}-retry`);
+    return;
+  }
+  const payload = buildServerStoragePayload();
+  const payloadHash = JSON.stringify(payload);
+  if (payloadHash === autosaveState.lastSavedHash) {
+    return;
+  }
+
+  autosaveState.inFlight = true;
+  try {
+    const response = await fetch(SERVER_MAP_STORAGE_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: payloadHash,
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) {
+      throw new Error(result.error || `autosave failed with ${response.status}`);
+    }
+    autosaveState.lastSavedHash = payloadHash;
+    autosaveState.storageRoot = result.storageRoot || autosaveState.storageRoot;
+    debug.add('ok', `autosaved ${controlState.createdMaps.length} maps -> ${autosaveState.storageRoot || 'disk'} (${reason})`);
+  } catch (error) {
+    debug.add('error', `autosave failed: ${error.message}`);
+  } finally {
+    autosaveState.inFlight = false;
+  }
+}
+
 function normalizeCreatedMap(savedMap = {}) {
   const mapDetails = savedMap.mapDetails || buildDefaultMapDetails();
   const points = cleanupBoundaryPoints(Array.isArray(savedMap.points) ? savedMap.points : []);
@@ -1514,6 +1645,123 @@ function loadCreatedMapsFromStorage() {
   } catch (error) {
     controlState.createdMaps = [];
     debug.add('error', `created map storage failed: ${error.message}`);
+  }
+}
+
+function mergeImportedMaps(importedMaps = []) {
+  const byId = new Map(controlState.createdMaps.map((savedMap) => [savedMap.id, normalizeCreatedMap(savedMap)]));
+  importedMaps.forEach((savedMap) => {
+    const normalized = normalizeCreatedMap(savedMap);
+    if (!normalized.id) {
+      normalized.id = `map-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+    }
+    byId.set(normalized.id, normalized);
+  });
+  controlState.createdMaps = [...byId.values()];
+  controlState.selectedMapId = controlState.selectedMapId || controlState.createdMaps[0]?.id || null;
+  saveCreatedMapsToStorage();
+  renderCreatedMaps();
+}
+
+function exportMapsToJson() {
+  const payload = {
+    schemaVersion: 1,
+    exportedAt: new Date().toISOString(),
+    createdMaps: controlState.createdMaps,
+    appState: buildPersistentAppState(),
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `map-creator-export-${stamp}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  debug.add('ok', `exported ${controlState.createdMaps.length} maps to json`);
+}
+
+async function importMapsFromFile(file) {
+  if (!file) return;
+  try {
+    const raw = await file.text();
+    const payload = JSON.parse(raw);
+    const createdMaps = Array.isArray(payload)
+      ? payload
+      : Array.isArray(payload.createdMaps) ? payload.createdMaps : [];
+    if (!createdMaps.length) {
+      throw new Error('no createdMaps array found');
+    }
+    mergeImportedMaps(createdMaps);
+    if (payload.appState && typeof payload.appState === 'object') {
+      applyServerAppState(payload.appState);
+    }
+    setViewMode(currentViewMode);
+    debug.add('ok', `imported ${createdMaps.length} maps from ${file.name}`);
+  } catch (error) {
+    debug.add('error', `import failed: ${error.message}`);
+  } finally {
+    importMapsInput.value = '';
+  }
+}
+
+function applyServerAppState(appState = {}) {
+  if (appState.selectedMapId) {
+    controlState.selectedMapId = appState.selectedMapId;
+  }
+  if (appState.pendingTrim && typeof appState.pendingTrim === 'object') {
+    controlState.pendingTrim = appState.pendingTrim;
+  }
+  if (appState.currentViewMode === 'street' || appState.currentViewMode === 'satellite') {
+    currentViewMode = appState.currentViewMode;
+  }
+  if (Number.isInteger(appState.currentTileProviderIndex) && TILE_PROVIDERS[appState.currentTileProviderIndex]) {
+    currentTileProviderIndex = appState.currentTileProviderIndex;
+  }
+  if (appState.detailBaseMode === 'street' || appState.detailBaseMode === 'satellite') {
+    detailState.baseMode = appState.detailBaseMode;
+  }
+  if (Number.isInteger(appState.detailProviderIndex) && TILE_PROVIDERS[appState.detailProviderIndex]) {
+    detailState.providerIndex = appState.detailProviderIndex;
+  }
+  if (appState.homeMapView?.center && Number.isFinite(appState.homeMapView.center.lat) && Number.isFinite(appState.homeMapView.center.lng)) {
+    map.setView(appState.homeMapView.center, Number.isFinite(appState.homeMapView.zoom) ? appState.homeMapView.zoom : map.getZoom());
+  }
+  if (appState.detailMapView?.center && Number.isFinite(appState.detailMapView.center.lat) && Number.isFinite(appState.detailMapView.center.lng)) {
+    detailMap.setView(appState.detailMapView.center, Number.isFinite(appState.detailMapView.zoom) ? appState.detailMapView.zoom : detailMap.getZoom());
+  }
+}
+
+async function loadCreatedMapsFromServer() {
+  try {
+    const response = await fetch(SERVER_MAP_STORAGE_ENDPOINT, {
+      headers: {
+        'Cache-Control': 'no-store',
+      },
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) {
+      throw new Error(result.error || `load failed with ${response.status}`);
+    }
+    autosaveState.storageRoot = result.storageRoot || '';
+    if (Array.isArray(result.createdMaps) && result.createdMaps.length) {
+      controlState.createdMaps = result.createdMaps.map((savedMap) => normalizeCreatedMap(savedMap));
+      localStorage.setItem(CREATED_MAPS_STORAGE_KEY, JSON.stringify(controlState.createdMaps));
+      debug.add('ok', `loaded ${controlState.createdMaps.length} saved maps from ${autosaveState.storageRoot || 'disk'}`);
+    } else {
+      debug.add('warn', `no disk maps found yet in ${autosaveState.storageRoot || 'server storage'}`);
+    }
+    if (result.appState && typeof result.appState === 'object') {
+      applyServerAppState(result.appState);
+    }
+    renderCreatedMaps();
+    setViewMode(currentViewMode);
+    autosaveState.loadedFromServer = true;
+    autosaveState.lastSavedHash = JSON.stringify(buildServerStoragePayload());
+  } catch (error) {
+    debug.add('error', `server map load failed: ${error.message}`);
   }
 }
 
@@ -2351,6 +2599,7 @@ function renderCreatedMaps() {
     const imageTags = Array.isArray(savedMap.imageTags) && savedMap.imageTags.length
       ? savedMap.imageTags
       : buildMapImageTags(savedMap);
+    const localSaved = hasLocalNamedSave(savedMap);
     const card = document.createElement('div');
     card.className = `createdMapCard${savedMap.id === controlState.selectedMapId ? ' active' : ''}`;
     card.innerHTML = `
@@ -2370,9 +2619,13 @@ function renderCreatedMaps() {
         <div class="createdMapMeta">${savedMap.summary}</div>
         <div class="createdMapQuickRow">
           <span class="createdMapQuickBtn">${savedMap.isEdited ? 'Open Editor' : 'Edit now'}</span>
+          <span class="createdMapQuickBtn isLocal">${localSaved ? 'Local Saved' : 'Local Pending'}</span>
         </div>
       </button>
       <div class="createdMapCardActions">
+        <button class="iconBtn iconBtnWide" type="button" data-save-local-map="${savedMap.id}" title="Save local copy">
+          <span>Save Local</span>
+        </button>
         <button class="iconBtn" type="button" data-edit-map="${savedMap.id}" title="Edit map">
           <span class="material-symbols-outlined">tune</span>
         </button>
@@ -2392,6 +2645,10 @@ function renderCreatedMaps() {
     });
     card.querySelector('[data-edit-map]').addEventListener('click', () => {
       openDetailScreenForMap(savedMap);
+    });
+    card.querySelector('[data-save-local-map]').addEventListener('click', () => {
+      saveSingleMapToLocalStorage(savedMap);
+      renderCreatedMaps();
     });
     card.querySelector('[data-remove-map]').addEventListener('click', () => {
       controlState.createdMaps = controlState.createdMaps.filter((item) => item.id !== savedMap.id);
@@ -4079,11 +4336,38 @@ window.addEventListener('resize', () => {
   logSnapshot('resize');
 });
 
+exportMapsButton.addEventListener('click', () => {
+  exportMapsToJson();
+});
+
+importMapsButton.addEventListener('click', () => {
+  importMapsInput.click();
+});
+
+importMapsInput.addEventListener('change', async (event) => {
+  const [file] = event.target.files || [];
+  await importMapsFromFile(file);
+});
+
+window.addEventListener('beforeunload', () => {
+  try {
+    localStorage.setItem(CREATED_MAPS_STORAGE_KEY, JSON.stringify(controlState.createdMaps));
+  } catch (error) {
+    debug.add('error', `local save before unload failed: ${error.message}`);
+  }
+  if (navigator.sendBeacon) {
+    const payload = JSON.stringify(buildServerStoragePayload());
+    autosaveState.lastSavedHash = payload;
+    navigator.sendBeacon(SERVER_MAP_STORAGE_ENDPOINT, new Blob([payload], { type: 'application/json' }));
+  }
+});
+
 loadCreatedMapsFromStorage();
 renderCreatedMaps();
 showHomeScreen();
 updateDrawUi();
 updateZoomBadges();
+loadCreatedMapsFromServer();
 
 window.setInterval(() => {
   logSnapshot('poll');

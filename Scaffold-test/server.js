@@ -9,6 +9,8 @@ const port = Number(process.env.PORT || 4173);
 const aiServiceBase = process.env.AI_SERVICE_URL || 'http://127.0.0.1:4183';
 const aiTileRoot = path.join(root, 'ai', 'tile_jobs');
 const runtimeLogPath = path.join(root, 'runtime.log');
+const mapStorageRoot = path.join(process.env.HOME || root, '.local', 'share', 'Map_Creator', 'maps');
+const mapFilesRoot = path.join(mapStorageRoot, 'items');
 
 const mime = {
   '.html': 'text/html; charset=utf-8',
@@ -103,6 +105,120 @@ function parseJsonBody(req) {
 
 async function ensureDir(dirPath) {
   await fsp.mkdir(dirPath, { recursive: true });
+}
+
+function safeSlug(value, fallback = 'map') {
+  const text = String(value || fallback)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return text || fallback;
+}
+
+function safeMapFileName(savedMap = {}) {
+  return `${safeSlug(savedMap.id || 'map')}-${safeSlug(savedMap.title || 'untitled')}.json`;
+}
+
+async function writeJsonFile(filePath, payload) {
+  await ensureDir(path.dirname(filePath));
+  await fsp.writeFile(filePath, `${JSON.stringify(payload, null, 2)}\n`, 'utf-8');
+}
+
+async function removeStaleMapFiles(validNames) {
+  await ensureDir(mapFilesRoot);
+  const entries = await fsp.readdir(mapFilesRoot, { withFileTypes: true });
+  await Promise.all(entries.map(async (entry) => {
+    if (!entry.isFile()) return;
+    if (validNames.has(entry.name)) return;
+    await fsp.rm(path.join(mapFilesRoot, entry.name), { force: true });
+  }));
+}
+
+async function writeMapStorageSnapshot(payload = {}) {
+  const createdMaps = Array.isArray(payload.createdMaps) ? payload.createdMaps : [];
+  const appState = payload.appState && typeof payload.appState === 'object' ? payload.appState : {};
+  await ensureDir(mapStorageRoot);
+  await ensureDir(mapFilesRoot);
+
+  const fileNames = new Set();
+  await Promise.all(createdMaps.map(async (savedMap, index) => {
+    const fileName = safeMapFileName(savedMap);
+    fileNames.add(fileName);
+    await writeJsonFile(path.join(mapFilesRoot, fileName), {
+      schemaVersion: 1,
+      savedAt: new Date().toISOString(),
+      order: index,
+      map: savedMap,
+    });
+  }));
+
+  await removeStaleMapFiles(fileNames);
+
+  const metadata = {
+    schemaVersion: 1,
+    savedAt: new Date().toISOString(),
+    mapCount: createdMaps.length,
+    files: [...fileNames],
+  };
+
+  await writeJsonFile(path.join(mapStorageRoot, 'created-maps.json'), {
+    schemaVersion: 1,
+    savedAt: metadata.savedAt,
+    createdMaps,
+  });
+  await writeJsonFile(path.join(mapStorageRoot, 'app-state.json'), {
+    schemaVersion: 1,
+    savedAt: metadata.savedAt,
+    appState,
+  });
+  await writeJsonFile(path.join(mapStorageRoot, 'metadata.json'), metadata);
+
+  return metadata;
+}
+
+async function readJsonFile(filePath, fallback = null) {
+  try {
+    const raw = await fsp.readFile(filePath, 'utf-8');
+    return JSON.parse(raw);
+  } catch (error) {
+    if (error.code === 'ENOENT') return fallback;
+    throw error;
+  }
+}
+
+async function readMapStorageSnapshot() {
+  await ensureDir(mapStorageRoot);
+  await ensureDir(mapFilesRoot);
+
+  const aggregate = await readJsonFile(path.join(mapStorageRoot, 'created-maps.json'), null);
+  const appStatePayload = await readJsonFile(path.join(mapStorageRoot, 'app-state.json'), null);
+  const metadata = await readJsonFile(path.join(mapStorageRoot, 'metadata.json'), {
+    schemaVersion: 1,
+    savedAt: null,
+    mapCount: 0,
+    files: [],
+  });
+
+  let createdMaps = Array.isArray(aggregate?.createdMaps) ? aggregate.createdMaps : null;
+  if (!createdMaps) {
+    const entries = await fsp.readdir(mapFilesRoot, { withFileTypes: true });
+    const loaded = [];
+    for (const entry of entries) {
+      if (!entry.isFile() || !entry.name.endsWith('.json')) continue;
+      const payload = await readJsonFile(path.join(mapFilesRoot, entry.name), null);
+      if (payload?.map) {
+        loaded.push(payload);
+      }
+    }
+    loaded.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    createdMaps = loaded.map((item) => item.map);
+  }
+
+  return {
+    createdMaps: Array.isArray(createdMaps) ? createdMaps : [],
+    appState: appStatePayload?.appState && typeof appStatePayload.appState === 'object' ? appStatePayload.appState : {},
+    metadata,
+  };
 }
 
 function jobIdFor(payload) {
@@ -274,6 +390,30 @@ async function handleApi(req, res) {
       sendJson(res, 200, { ok: true, log: data });
     } catch (error) {
       sendJson(res, 500, { ok: false, error: error.message });
+    }
+    return true;
+  }
+
+  if (req.method === 'GET' && pathname === '/api/storage/maps') {
+    try {
+      const snapshot = await readMapStorageSnapshot();
+      sendJson(res, 200, { ok: true, ...snapshot, storageRoot: mapStorageRoot });
+    } catch (error) {
+      appendRuntimeLog('server', 'map storage read failed', error.message);
+      sendJson(res, 500, { ok: false, error: error.message, storageRoot: mapStorageRoot });
+    }
+    return true;
+  }
+
+  if (req.method === 'POST' && pathname === '/api/storage/maps') {
+    try {
+      const payload = await parseJsonBody(req);
+      const metadata = await writeMapStorageSnapshot(payload);
+      appendRuntimeLog('server', 'map storage saved', `count=${metadata.mapCount}`);
+      sendJson(res, 200, { ok: true, metadata, storageRoot: mapStorageRoot });
+    } catch (error) {
+      appendRuntimeLog('server', 'map storage save failed', error.message);
+      sendJson(res, 500, { ok: false, error: error.message, storageRoot: mapStorageRoot });
     }
     return true;
   }

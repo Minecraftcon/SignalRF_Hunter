@@ -601,6 +601,12 @@ body {
   font: 11px/1 "Iosevka", "JetBrains Mono", monospace;
 }
 
+.createdMapQuickBtn.isLocal {
+  border-color: rgba(80, 225, 142, 0.24);
+  background: rgba(80, 225, 142, 0.1);
+  color: #baf7cb;
+}
+
 .createdMapTag {
   display: inline-flex;
   align-items: center;
@@ -658,6 +664,14 @@ body {
   background: rgba(255, 255, 255, 0.06);
   color: var(--debug-text);
   cursor: pointer;
+  font: 11px/1 "Iosevka", "JetBrains Mono", monospace;
+}
+
+.iconBtnWide {
+  width: auto;
+  min-width: 90px;
+  padding: 0 10px;
+  justify-content: center;
 }
 
 .material-symbols-outlined {
